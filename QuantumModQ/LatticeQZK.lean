@@ -10,14 +10,15 @@ def IsBalancedShort {q n : ℕ} (v : Fin n → ZMod q) : Prop :=
 def tritVecToZMod {q n : ℕ} (v : Fin n → Trit) : Fin n → ZMod q :=
   fun i =>
     match v i with
-    | .neg => -1
-    | .zero => 0
-    | .pos => 1
+    | .neg  => -1
+    | .zero =>  0
+    | .pos  =>  1
 
 theorem tritVec_isBalancedShort {q n : ℕ} (v : Fin n → Trit) :
     IsBalancedShort (tritVecToZMod (q := q) v) := by
   intro i
-  cases v i <;> simp [tritVecToZMod]
+  dsimp [tritVecToZMod]
+  cases v i <;> simp
 
 structure LatticeStmt (q m n : ℕ) where
   A : Matrix (Fin m) (Fin n) (ZMod q)
@@ -25,7 +26,7 @@ structure LatticeStmt (q m n : ℕ) where
 
 structure LatticeMsg (q m n : ℕ) where
   commitW : Fin m → ZMod q
-  respZ : Fin n → ZMod q
+  respZ   : Fin n → ZMod q
 
 def latticeVerify {q m n : ℕ} [DecidableEq (ZMod q)]
     (x : LatticeStmt q m n) (msg : LatticeMsg q m n) (c : ZMod q) : Bool :=
