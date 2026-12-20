@@ -1,0 +1,19 @@
+name = "quantum-mod-q"
+version = "0.1.0"
+defaultTargets = ["QuantumModQ"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.24.0"
+
+[[lean_lib]]
+name = "QuantumModQ"
+
+[[lean_lib]]
+name = "QEC"
+roots = ["QuantumModQ.QEC"]
+
+[[lean_lib]]
+name = "PQC"
+roots = ["QuantumModQ.PQC"]
