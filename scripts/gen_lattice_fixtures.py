@@ -42,6 +42,40 @@ def q_mul(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     ], dtype=np.float64)
 
 
+def q_conj(a: np.ndarray) -> np.ndarray:
+    out = a.copy()
+    out[1:] = -out[1:]
+    return out
+
+
+def shift_coord(coord: tuple[int, int, int, int], mu: int, delta: int, L: int) -> tuple[int, int, int, int]:
+    c = list(coord)
+    c[mu] = (c[mu] + delta) % L
+    return (c[0], c[1], c[2], c[3])
+
+
+def staple_sum(links: np.ndarray, site: tuple[int, int, int, int], mu: int, L: int) -> np.ndarray:
+    total = np.zeros(4, dtype=np.float64)
+    x_p_mu = shift_coord(site, mu, 1, L)
+    for nu in range(4):
+        if nu == mu:
+            continue
+        x_p_nu = shift_coord(site, nu, 1, L)
+        x_m_nu = shift_coord(site, nu, -1, L)
+        x_p_mu_m_nu = shift_coord(x_p_mu, nu, -1, L)
+
+        u1 = links[x_p_mu + (nu,)]
+        u2 = q_conj(links[x_p_nu + (mu,)])
+        u3 = q_conj(links[site + (nu,)])
+        total += q_mul(q_mul(u1, u2), u3)
+
+        v1 = q_conj(links[x_p_mu_m_nu + (nu,)])
+        v2 = q_conj(links[x_m_nu + (mu,)])
+        v3 = links[x_m_nu + (nu,)]
+        total += q_mul(q_mul(v1, v2), v3)
+    return total
+
+
 def run_polyakov_fixture(
     L: int = 4,
     beta: float = 4.6,
@@ -57,21 +91,28 @@ def run_polyakov_fixture(
     total = (L ** 4) * 4
 
     for _ in range(sweeps):
-        for idx in np.ndindex(L, L, L, L, 4):
-            old_u = links[idx]
-            r = rng.uniform(-0.5, 0.5, size=3)
-            norm = float(np.linalg.norm(r))
-            if norm > 0.0:
-                r = (r / norm) * eps * float(rng.random())
-            a0 = math.sqrt(max(0.0, 1.0 - float(np.dot(r, r))))
-            cand = q_mul(np.array([a0, r[0], r[1], r[2]], dtype=np.float64), old_u)
-            cand_norm = float(np.linalg.norm(cand))
-            if cand_norm > 0.0:
-                cand = cand / cand_norm
-            dS = -beta * float(cand[0] - old_u[0])
-            if dS <= 0.0 or float(rng.random()) < math.exp(-dS):
-                links[idx] = cand
-                accepted += 1
+        for x0 in range(L):
+            for x1 in range(L):
+                for x2 in range(L):
+                    for x3 in range(L):
+                        site = (x0, x1, x2, x3)
+                        for mu in range(4):
+                            old_u = links[site + (mu,)]
+                            st = staple_sum(links, site, mu, L)
+                            r = rng.uniform(-0.5, 0.5, size=3)
+                            norm = float(np.linalg.norm(r))
+                            if norm > 0.0:
+                                r = (r / norm) * eps * float(rng.random())
+                            a0 = math.sqrt(max(0.0, 1.0 - float(np.dot(r, r))))
+                            cand = q_mul(np.array([a0, r[0], r[1], r[2]], dtype=np.float64), old_u)
+                            cand_norm = float(np.linalg.norm(cand))
+                            if cand_norm > 0.0:
+                                cand = cand / cand_norm
+                            # S_local = -beta * Re Tr(U * K^dag) ~ -2 * beta * dot(U, K)
+                            dS = -2.0 * beta * float(np.dot(cand - old_u, st))
+                            if dS <= 0.0 or float(rng.random()) < math.exp(-dS):
+                                links[site + (mu,)] = cand
+                                accepted += 1
 
     vals = []
     for x1, x2, x3 in np.ndindex(L, L, L):
@@ -88,6 +129,7 @@ def run_polyakov_fixture(
         "eps": eps,
         "sweeps": sweeps,
         "seed": seed,
+        "action": "wilson_6_staple_su2",
         "acceptance_rate": round(accepted / (sweeps * total), 4),
         "polyakov_mean": round(p_mean, 6),
         "polyakov_abs_mean": round(p_abs, 6),

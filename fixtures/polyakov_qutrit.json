@@ -4,12 +4,13 @@
   "eps": 0.35,
   "sweeps": 301,
   "seed": 4243,
-  "acceptance_rate": 0.8739,
-  "polyakov_mean": 0.171129,
-  "polyakov_abs_mean": 0.424495,
+  "action": "wilson_6_staple_su2",
+  "acceptance_rate": 0.614,
+  "polyakov_mean": 0.644811,
+  "polyakov_abs_mean": 0.653835,
   "polyakov_qutrit": {
     "trit": 1,
     "symbol": "B",
-    "delta": 0.171129
+    "delta": 0.644811
   }
 }
