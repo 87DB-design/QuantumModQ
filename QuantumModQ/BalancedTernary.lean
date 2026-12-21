@@ -52,3 +52,26 @@ def wordToZMod {k : ℕ} (w : Fin k → Trit) : ZMod (3 ^ k) :=
      | .pos => 1) * (3 : ZMod (3 ^ k)) ^ (i : ℕ)
 
 end QuantumModQ
+
+-- *///∆π°//ADBe-sign/∆π\\ *///Property of B.A.S./ Bean Applied Sciences//*
+namespace QuantumModQ
+
+/-- Scaled integer quantization into balanced ternary signs `{-1, 0, 1}` with deadband `db`. -/
+def quantizeScaledTrit (val deadband : ℤ) : ℤ :=
+  if val > deadband then 1
+  else if val < -deadband then -1
+  else 0
+
+theorem quantizeScaledTrit_bounds (val deadband : ℤ) :
+    quantizeScaledTrit val deadband = -1 ∨
+    quantizeScaledTrit val deadband = 0 ∨
+    quantizeScaledTrit val deadband = 1 := by
+  unfold quantizeScaledTrit
+  by_cases h1 : val > deadband
+  · simp [h1]
+  · by_cases h2 : val < -deadband
+    · simp [h1, h2]
+    · simp [h1, h2]
+
+end QuantumModQ
+-- *///∆π°//ADBe-sign/∆π\\ *///Property of B.A.S./ Bean Applied Sciences//*

@@ -1,0 +1,15 @@
+{
+  "L": 4,
+  "beta": 4.6,
+  "eps": 0.35,
+  "sweeps": 301,
+  "seed": 4243,
+  "acceptance_rate": 0.8739,
+  "polyakov_mean": 0.171129,
+  "polyakov_abs_mean": 0.424495,
+  "polyakov_qutrit": {
+    "trit": 1,
+    "symbol": "B",
+    "delta": 0.171129
+  }
+}

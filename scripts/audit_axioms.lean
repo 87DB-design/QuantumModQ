@@ -9,3 +9,5 @@ import QuantumModQ
 #print axioms QuantumModQ.tritVec_isBalancedShort
 #print axioms QuantumModQ.lattice_linear_complete
 #print axioms QuantumModQ.lattice_special_soundness
+#print axioms QuantumModQ.quantizeScaledTrit_bounds
+#print axioms QuantumModQ.polyakovTrit_in_range

@@ -27,3 +27,28 @@ theorem qutritLinear_complete (r : ZMod 3) :
   exact hrel.symm
 
 end QuantumModQ
+
+-- *///∆π°//ADBe-sign/∆π\\ *///Property of B.A.S./ Bean Applied Sciences//*
+namespace QuantumModQ
+
+/-- Summary of a 4^4 SU(2) Wilson/Polyakov sweep quantized for QZK inspection. -/
+structure PolyakovTelemetry where
+  latticeL : ℕ
+  sweeps : ℕ
+  betaScaled : ℤ
+  epsScaled : ℤ
+  polyakovMeanScaled : ℤ
+  polyakovAbsScaled : ℤ
+  deadbandScaled : ℤ
+  deriving DecidableEq, Repr
+
+def polyakovTrit (t : PolyakovTelemetry) : ℤ :=
+  quantizeScaledTrit t.polyakovMeanScaled t.deadbandScaled
+
+theorem polyakovTrit_in_range (t : PolyakovTelemetry) :
+    polyakovTrit t = -1 ∨ polyakovTrit t = 0 ∨ polyakovTrit t = 1 := by
+  unfold polyakovTrit
+  exact quantizeScaledTrit_bounds t.polyakovMeanScaled t.deadbandScaled
+
+end QuantumModQ
+-- *///∆π°//ADBe-sign/∆π\\ *///Property of B.A.S./ Bean Applied Sciences//*
