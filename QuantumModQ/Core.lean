@@ -10,15 +10,24 @@ def symp {R : Type*} [CommRing R] {n : ℕ} (u v : Phase R n) : R :=
 theorem symp_self {R : Type*} [CommRing R] {n : ℕ} (u : Phase R n) :
     symp u u = 0 := by
   unfold symp
-  refine Finset.sum_eq_zero fun i _ => ?_
+  rw [Finset.sum_sub_distrib]
+  apply sub_eq_zero.mpr
+  apply Finset.sum_congr rfl
+  intro i _
   ring
 
 theorem symp_antisymm {R : Type*} [CommRing R] {n : ℕ} (u v : Phase R n) :
     symp u v = -symp v u := by
   unfold symp
-  rw [← Finset.sum_neg_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  ring
+  rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib]
+  rw [neg_sub]
+  congr 1
+  · apply Finset.sum_congr rfl
+    intro i _
+    ring
+  · apply Finset.sum_congr rfl
+    intro i _
+    ring
 
 structure Pauli (R : Type*) (n : ℕ) where
   phase : R
